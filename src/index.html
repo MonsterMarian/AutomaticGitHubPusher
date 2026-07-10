@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';" />
+  <title>AutoPusher — Git Multi-Repo Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ── Titlebar ──────────────────────────────────────────── -->
+  <div id="titlebar">
+    <div id="titlebar-left">
+      <svg id="app-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="titlebar-title">AutoPusher</span>
+    </div>
+    <div id="titlebar-drag"></div>
+    <div id="titlebar-controls">
+      <button id="btn-minimize" class="titlebar-btn" title="Minimize">
+        <svg viewBox="0 0 10 2"><path d="M0 1h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-maximize" class="titlebar-btn" title="Maximize">
+        <svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      </button>
+      <button id="btn-close" class="titlebar-btn close" title="Close">
+        <svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── App Shell ─────────────────────────────────────────── -->
+  <div id="app">
+
+    <!-- ── Sidebar ─────────────────────────────────────────── -->
+    <aside id="sidebar">
+      <nav id="sidebar-nav">
+        <button class="nav-btn active" data-view="repos" title="Repositories">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+            <path d="M6 9v6M15.5 6.5l-3 3"/>
+          </svg>
+          <span>Repos</span>
+        </button>
+        <button class="nav-btn" data-view="history" title="History">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
+          </svg>
+          <span>History</span>
+        </button>
+        <button class="nav-btn" data-view="settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- ── Main content ────────────────────────────────────── -->
+    <main id="main-content">
+
+      <!-- ════════ VIEW: REPOS ════════ -->
+      <div id="view-repos" class="view active">
+
+        <!-- Directory picker bar -->
+        <div id="dir-bar">
+          <div id="dir-display">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0">
+              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+            </svg>
+            <span id="dir-path-text">No directory selected</span>
+          </div>
+          <div id="dir-actions">
+            <button id="btn-browse" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+              </svg>
+              Browse
+            </button>
+            <button id="btn-check" class="btn btn-primary" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22,2 12,13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/>
+              </svg>
+              Check
+            </button>
+          </div>
+        </div>
+
+        <!-- Toolbar for batch actions -->
+        <div id="repo-toolbar" class="hidden">
+          <div id="toolbar-left">
+            <div class="select-group">
+              <input type="checkbox" id="select-all" title="Select all with changes" />
+              <label for="select-all">Select all</label>
+            </div>
+            <div id="repo-stats">
+              <span id="stat-total" class="stat-badge">0 repos</span>
+              <span id="stat-changes" class="stat-badge changes">0 with changes</span>
+              <span id="stat-selected" class="stat-badge selected">0 selected</span>
+            </div>
+          </div>
+          <div id="toolbar-right">
+            <div id="filter-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="filter-input" placeholder="Filter repos..." />
+            </div>
+            <div class="toggle-group">
+              <button id="btn-only-changes" class="toggle-btn active" title="Show only repos with changes">Changes only</button>
+              <button id="btn-show-all" class="toggle-btn" title="Show all repos">Show all</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global commit message -->
+        <div id="global-msg-bar" class="hidden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;width:16px;height:16px">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          <input type="text" id="global-message" placeholder="Global commit message (leave blank for individual messages)..." />
+          <button id="btn-apply-global" class="btn btn-ghost">Apply to all</button>
+        </div>
+
+        <!-- Repo list -->
+        <div id="repo-list-wrap">
+          <!-- Empty state -->
+          <div id="empty-state">
+            <div id="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 8v4M12 16h.01"/>
+              </svg>
+            </div>
+            <h2>No repositories found</h2>
+            <p>Select a directory and click <strong>Check</strong> to scan for Git repositories</p>
+          </div>
+
+          <!-- Scanning state -->
+          <div id="scanning-state" class="hidden">
+            <div class="spinner"></div>
+            <p>Scanning for repositories...</p>
+          </div>
+
+          <!-- Repo cards -->
+          <ul id="repo-list"></ul>
+        </div>
+
+        <!-- Push bar -->
+        <div id="push-bar" class="hidden">
+          <div id="push-bar-left">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-pull" checked />
+              <span class="toggle-slider"></span>
+              <span>Pre-push pull (rebase)</span>
+            </label>
+          </div>
+          <div id="push-bar-right">
+            <span id="push-selected-count">0 repos selected</span>
+            <button id="btn-push" class="btn btn-push" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/>
+              </svg>
+              Push Selected
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /view-repos -->
+
+      <!-- ════════ VIEW: HISTORY ════════ -->
+      <div id="view-history" class="view">
+        <div class="view-header">
+          <h1>Push History</h1>
+          <p class="view-subtitle">Recent push operations</p>
+        </div>
+        <div id="history-list">
+          <div id="history-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:48px;height:48px;opacity:0.3">
+              <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
+            </svg>
+            <p>No history yet</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════ VIEW: SETTINGS ════════ -->
+      <div id="view-settings" class="view">
+        <div class="view-header">
+          <h1>Settings</h1>
+          <p class="view-subtitle">AutoPusher configuration</p>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h3>Default Commit</h3>
+            <div class="setting-row">
+              <label for="setting-default-msg">Default commit message</label>
+              <input type="text" id="setting-default-msg" value="Committed by AutoPusher" class="setting-input" />
+            </div>
+            <div class="setting-row">
+              <label for="setting-author">Author suffix</label>
+              <input type="text" id="setting-author" placeholder="e.g. [AutoPusher]" class="setting-input" />
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>Scan Options</h3>
+            <div class="setting-row">
+              <label for="setting-max-depth">Max scan depth</label>
+              <input type="number" id="setting-max-depth" value="4" min="1" max="10" class="setting-input" style="width:80px" />
+            </div>
+            <div class="setting-row checkbox-row">
+              <label>
+                <input type="checkbox" id="setting-auto-pull" checked />
+                Pre-push pull (rebase) by default
+              </label>
+            </div>
+            <div class="setting-row checkbox-row">
+              <label>
+                <input type="checkbox" id="setting-notifs" checked />
+                System notifications after push
+              </label>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>About</h3>
+            <div class="about-box">
+              <p><strong>AutoPusher</strong> v1.0.0</p>
+              <p>Multi-repo Git commit &amp; push manager</p>
+              <p style="opacity:0.5;font-size:0.8em;margin-top:8px">by MonsterMarian</p>
+            </div>
+          </div>
+        </div>
+        <button id="btn-save-settings" class="btn btn-primary" style="margin-top:24px">Save Settings</button>
+      </div>
+
+    </main><!-- /main-content -->
+  </div><!-- /app -->
+
+  <!-- ── Diff Modal ──────────────────────────────────────── -->
+  <div id="diff-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="diff-modal-title">File Diff</h3>
+          <p id="diff-modal-sub" style="opacity:0.5;font-size:0.8em;margin-top:2px"></p>
+        </div>
+        <button id="diff-modal-close" class="icon-btn">✕</button>
+      </div>
+      <pre id="diff-content" class="diff-pre"></pre>
+    </div>
+  </div>
+
+  <!-- ── Push Progress Modal ────────────────────────────── -->
+  <div id="progress-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Pushing repositories…</h3>
+        <div id="push-overall-progress">
+          <span id="push-done-count">0</span> / <span id="push-total-count">0</span>
+        </div>
+      </div>
+      <div id="push-progress-list"></div>
+      <div class="modal-footer">
+        <button id="btn-close-progress" class="btn btn-primary hidden">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ──────────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

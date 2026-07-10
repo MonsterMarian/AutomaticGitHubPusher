@@ -1,0 +1,47 @@
+{
+  "name": "autopusher",
+  "version": "1.0.0",
+  "description": "Automatic Git multi-repo commit & push manager",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "git",
+    "electron",
+    "commit",
+    "push",
+    "automation"
+  ],
+  "author": "MonsterMarian",
+  "license": "MIT",
+  "dependencies": {
+    "simple-git": "^3.27.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.monstermarian.autopusher",
+    "productName": "AutoPusher",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
